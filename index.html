@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b2a86">
+<title>Roll Call</title>
+<meta name="author" content="Astrobytes">
+<meta name="description" content="Roll real dice, enter what you got and see what every box would score. Everyone keeps their own card and sees the others live.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Roll Call">
+<meta property="og:title" content="Roll Call">
+<meta property="og:description" content="Roll real dice, enter what you got and see what every box would score. Everyone keeps their own card and sees the others live.">
+<meta property="og:image" content="https://astro-bytes.github.io/roll-call/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five dice beside the words Roll Call">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Roll Call">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--main:#5b2a86;--deep:#3f1a61;--gold:#ffd23f;--ink:#2a0f42;--soft:#e7d8f5}
+.dice,.keys{display:grid;gap:6px}
+.dice{grid-template-columns:repeat(5,1fr) 1.3fr;margin-bottom:5px}
+.keys{grid-template-columns:repeat(6,1fr);margin-bottom:8px}
+.dice button,.keys button{min-height:43px;padding:0;border-radius:12px;display:grid;place-items:center}
+.dice button.empty{background:var(--deep)}
+.dice .clear{font-size:16px;background:none;color:#fff;text-decoration:underline}
+.dice .clear:disabled{opacity:.4}
+.die{display:grid;grid-template:repeat(3,8px)/repeat(3,8px);gap:2px}
+.die i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.card{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:4px 5px}
+.snug .p{min-height:44px;padding-block:1px}
+.snug .p .who{line-height:1.1}
+.snug .p .proxy{min-height:40px}
+.listHead{margin:6px 0 4px}
+#players{gap:5px}
+.card button,.card .sum{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:39px;padding:1px 10px;border-radius:10px;font-size:15px;line-height:1.15;text-align:left}
+.card b{font-size:18px;font-variant-numeric:tabular-nums}
+.card .open{background:#fff;color:var(--ink)}
+.card .open:disabled{background:#fff;color:var(--ink);opacity:.45}
+.card .fit{background:var(--gold)}
+.card .used,.card .used:disabled{background:var(--deep);color:#fff;opacity:1}
+.card .sum{border:1px solid var(--soft);color:var(--soft)}
+#news{margin:2px 0 6px}
+#news.mine{color:var(--gold)}
+.stats .big{font-size:44px}
+.narrow.wide th:first-child{width:104px;text-align:left;white-space:normal;line-height:1.15}
+</style>
+</head>
+<body>
+<div id="offline" hidden><span id="offlineText" role="status"></span><button id="reconnect">Reconnect</button></div>
+<main>
+  <section id="home">
+    <h1>Roll Call</h1>
+    <p>Everyone keeps their own card. Roll real dice and let the app do the math.</p>
+    <button id="resume" class="gold" hidden>Resume your game</button>
+    <button id="rejoin" class="gold" hidden></button>
+    <label for="name">Your name</label>
+    <input id="name" maxlength="16" autocomplete="nickname">
+    <form id="joinForm">
+      <label for="joinCode">Game code</label>
+      <div class="row">
+        <input id="joinCode" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <button class="gold">Join game</button>
+      </div>
+    </form>
+    <form id="createForm" class="box">
+      <h2 style="margin-top:0">Or start a new game</h2>
+      <p style="margin:0">You'll be the host and pick the setup next. You can play too. The game runs on this phone, so keep this page open.</p>
+      <button style="margin-top:16px">Create game</button>
+    </form>
+    <div class="links"><button class="link openHelp">How to host and play</button><button id="openHistory" class="link" hidden>Past games</button></div>
+    <footer>
+      <p>Made by Astrobytes</p>
+      <p>Unofficial. Not affiliated with or endorsed by Hasbro or Yahtzee.</p>
+      <p>&copy; 2026 Astrobytes. All rights reserved.</p>
+      <nav aria-label="Legal"><a href="terms.html">Terms and Conditions</a><a href="privacy.html">Privacy Policy</a></nav>
+    </footer>
+  </section>
+
+  <section id="history" hidden>
+    <div class="bar"><button id="closeHistory" aria-label="Close past games">✕</button><h1>Past games</h1></div>
+    <div id="pastList"></div>
+    <p style="margin-top:14px;color:var(--soft)">Saved only on this phone, in this browser. Up to 30 games are kept.</p>
+  </section>
+
+  <header id="bar" hidden>
+    <button id="leave" aria-label="Leave game">✕</button>
+    <h1 id="title"></h1>
+    <button id="undo">Undo</button>
+  </header>
+
+  <section id="lobby" hidden>
+    <div id="invite" class="box">
+      <div id="qr"></div>
+      <div><p>To join, scan this or go to <b id="addr"></b></p><div id="code"></div></div>
+    </div>
+    <div class="row"><button id="share">Share invite</button><button id="start" class="gold">Start game</button></div>
+    <p id="setupLine"></p>
+    <button id="openSetup" class="link">Change setup</button>
+    <p id="lobbyWait" style="margin-top:12px">Waiting for the host to start.</p>
+
+  </section>
+
+  <section id="game" hidden>
+    <div id="finalStats" class="stats">
+      <div><span>Extra fives</span><b id="fives"></b></div>
+      <div><span>Your score</span><b id="mine" class="big"></b></div>
+      <div><span>Top bonus</span><b id="top"></b></div>
+    </div>
+    <div id="news" role="status"></div>
+    <div id="myCard"></div>
+    <div id="endButtons" class="row"><button id="again" class="gold">Play again</button><button id="save">Save scores</button></div>
+  </section>
+
+  <section id="table" hidden>
+    <div class="listHead"><h2 id="listTitle">Players</h2><span id="tally"></span></div>
+    <ol id="players"></ol>
+    <p id="editHint" style="margin-top:10px" hidden>Use the arrows to match where people are sitting. Turns go down the list.</p>
+
+    <form id="addForm" hidden>
+      <label for="addName">Add someone without a phone</label>
+      <div class="row"><input id="addName" maxlength="16" autocomplete="off" placeholder="Their name"><button>Add</button></div>
+      <p style="margin-top:8px">You'll fill in their card on this phone.</p>
+    </form>
+    <button id="done" class="gold" hidden>Done</button>
+    <div class="links">
+      <button id="edit" class="link">Players</button>
+      <button id="openSheet" class="link">Score sheet</button>
+      <button id="openRules" class="link">Rules</button>
+      <button class="link openHelp">Help</button>
+    </div>
+    <p id="gameCode">Join code <b></b></p>
+  </section>
+</main>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="helpTitle">How to play</h1></div>
+  <h2>If you're hosting</h2>
+  <ol>
+    <li>Type your name and tap <b>Create game</b>.</li>
+    <li>Show people the QR code, or share the joining steps below.</li>
+    <li>Tap <b>Players</b> to add people without a phone and match the order to your seats.</li>
+    <li>Tap <b>Start game</b>.</li>
+    <li>For anyone without a phone, tap <b>Roll</b> next to their name after they roll.</li>
+  </ol>
+  <p>The game runs on your phone, so keep this page open and your phone charged. If it closes, open the site again and tap <b>Resume your game</b>.</p>
+  <h2>If you're joining</h2>
+  <ol>
+    <li>Get on the same Wi-Fi as the host.</li>
+    <li>Scan the host's QR code or open their link.</li>
+    <li>Type your name and tap <b>Join game</b>. If your phone asks about local network access, tap <b>Allow</b>.</li>
+  </ol>
+  <button id="shareSteps" class="gold">Share joining steps</button>
+  <h2>Playing</h2>
+  <ol>
+    <li>On your turn, roll five real dice. You can reroll any of them up to two more times.</li>
+    <li>Tap the numbers you ended up with. To remove one, tap it in the row above.</li>
+    <li>The app lights up what each open box would score. Tap one to use it.</li>
+    <li>Made a mistake? Tap <b>Undo</b>. The game ends when every card is full.</li>
+  </ol>
+  <p>Once you're in a game, tap <b>Rules</b> for a quick guide to the setup your host picked.</p>
+</dialog>
+<dialog id="rules" aria-labelledby="rulesTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="rulesTitle">Rules</h1></div>
+  <div id="rulesBody"></div>
+</dialog>
+<dialog id="setup" aria-labelledby="setupTitle">
+  <div class="bar"><button aria-label="Close without saving">✕</button><h1 id="setupTitle">Setup</h1></div>
+  <form id="setupForm">
+    <label class="check"><input type="checkbox" id="extras"><span>Extra 5 of a kind<small>+100 for each one after your first, and it can fill other boxes</small></span></label>
+    <button class="gold" style="margin-top:14px">Use this setup</button>
+  </form>
+</dialog>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="sheetTitle">Score sheet</h1></div>
+  <table id="sheetTable"></table>
+
+</dialog>
+<dialog id="theirCard" aria-labelledby="theirTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="theirTitle"></h1></div>
+  <p id="theirLine" style="text-align:center;margin:6px 0 8px"></p>
+  <div id="theirBoxes"></div>
+  <button id="theirUndo" style="margin-top:12px">Undo their last box</button>
+</dialog>
+<div id="err" role="alert" hidden></div>
+
+<script src="qrcode.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="game.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
