@@ -142,15 +142,20 @@ function drawTheirs() {
 $('theirUndo').onclick = () => act('undo', { id: helping });
 
 function drawSheet() {
-  const s = state, ps = s.players;
-  const row = (label, get) => { const tr = el('tr'); tr.append(el('th', label), ...ps.map(p => el('td', get(p)))); return tr; };
-  const head = el('tr'); head.append(el('th', ''), ...ps.map(p => { const th = el('th'); th.append(el('span', nameOf(s, p))); return th; }));
-  const boxes = group => group.map(([key, name]) => row(name, p => p.card[key] ?? '–'));
-  $('sheetTable').className = 'narrow wide';
-  $('sheetTable').replaceChildren(head, ...boxes(Game.UPPER), row('Bonus', p => p.parts.bonus || '–'), ...boxes(Game.LOWER),
-    ...(s.opts.extras ? [row('Extra 5 of a kind', p => p.parts.extra || '–')] : []), row('Total', p => p.score));
+  const s = state, ps = s.players, top = Math.max(...ps.map(p => p.score));
+  const row = ([key, name]) => {
+    const used = ps.map(p => p.card[key]).filter(x => x != null), best = Math.max(...used);
+    return { label: name, cells: ps.map(p => { const x = p.card[key]; return x == null ? { text: '·', mark: 'dim' } : { text: x, mark: !x ? 'bad' : x === best && used.length > 1 ? 'best' : '' }; }) };
+  };
+  $('sheetTable').style.setProperty('--label', ps.length > 6 ? '74px' : '92px');
+  sheetGrid('', ps.map(p => ({ name: nameOf(s, p), me: p.id === s.me, total: p.score, lead: top > 0 && p.score === top })), [
+    { label: 'Top half' }, ...Game.UPPER.map(row),
+    { label: `Bonus at ${Game.TARGET}`, cells: ps.map(p => p.parts.bonus ? { text: '+' + Game.BONUS, mark: 'best' } : { text: p.parts.upper, sub: ps.length > 6 ? '' : `of ${Game.TARGET}` }) },
+    { label: 'Bottom half' }, ...Game.LOWER.map(row),
+    ...(s.opts.extras ? [{ label: 'Extra 5 of a kind', cells: ps.map(p => p.parts.extra ? { text: '+' + p.parts.extra, mark: 'best' } : { text: '·', mark: 'dim' }) }] : []),
+  ]);
 }
-$('openSheet').onclick = () => { drawSheet(); openPanel('sheet'); };
+$('openSheet').onclick = () => { openPanel('sheet'); drawSheet(); };   // open first, so names can be measured
 
 function drawRules() {
   const s = state, r = ruleWriter();
