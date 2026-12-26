@@ -2,6 +2,7 @@
 "use strict";
 const APP = {
   key: 'roll', name: 'Roll Call', least: 1, ordered: true,
+  note: "Unofficial. Not affiliated with or endorsed by Hasbro or Yahtzee.",
   turn: s => s.phase === 'play' && s.turn ? { now: s.turn, next: seatAfter(s, s.turn), label: 'Rolling now' } : null,
   invite: 'Join our dice game on Roll Call!',
   lastStep: 'Roll real dice, tap in what you got, then pick a box.',
@@ -97,7 +98,7 @@ function drawPlayers(s) {
     const li = el('li', null, 'p' + (p.id === s.me ? ' me' : '') + (gold ? ' done' : '')), who = el('div', null, 'who'), note = noteFor(s, p);
     who.append(el('span', nameOf(s, p), 'n'));
     if (note) who.append(el('small', note));
-    li.append(who);
+    li.append(who); li.dataset.face = p.id;
     if (editing) editButtons(li, s, p, i, shown.length);
     else if (canActFor(s, p) && s.phase === 'play') {
       const b = el('button', 'Roll', 'proxy');
