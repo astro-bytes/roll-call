@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Roll Call">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../game-kit/v1/style.css">
 <style>
 :root{--main:#5b2a86;--deep:#3f1a61;--gold:#ffd23f;--ink:#2a0f42;--soft:#e7d8f5}
 .dice,.keys{display:grid;gap:6px}
@@ -139,7 +139,7 @@
   <section id="table" hidden>
     <div class="listHead"><h2 id="listTitle">Players</h2><span id="tally"></span></div>
     <ol id="players"></ol>
-    <p id="editHint" style="margin-top:10px" hidden>Use the arrows to match where people are sitting. Turns go down the list.</p>
+    <p id="editHint" style="margin-top:10px" hidden></p>
 
     <form id="addForm" hidden>
       <label for="addName">Add someone without a phone</label>
@@ -207,11 +207,11 @@
 </dialog>
 <div id="err" role="alert" hidden></div>
 
-<script src="qrcode.js"></script>
-<script src="peerjs.min.js"></script>
+<script src="../game-kit/v1/qrcode.js"></script>
+<script src="../game-kit/v1/peerjs.min.js"></script>
 <script src="game.js"></script>
 <script>document.getElementById('version').textContent = VERSION;</script>
-<script src="core.js"></script>
+<script src="../game-kit/v1/core.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

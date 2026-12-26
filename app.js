@@ -2,6 +2,7 @@
 "use strict";
 const APP = {
   key: 'roll', name: 'Roll Call', least: 1, ordered: true,
+  turn: s => s.phase === 'play' && s.turn ? { now: s.turn, next: seatAfter(s, s.turn), label: 'Rolling now' } : null,
   invite: 'Join our dice game on Roll Call!',
   lastStep: 'Roll real dice, tap in what you got, then pick a box.',
   describe: o => `13 rounds. ${o.extras ? 'Extra 5 of a kind scores +100 each.' : 'No extra 5 of a kind points.'}`,
